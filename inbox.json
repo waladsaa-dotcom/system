@@ -1,0 +1,13 @@
+{
+  "rev": 1,
+  "tasks": [
+    {
+      "id": "main-20261207-1",
+      "text": "physics study, 1 minute",
+      "stat": "PHYS",
+      "day": "2026-12-07",
+      "start": "20:00",
+      "end": "20:01"
+    }
+  ]
+}
