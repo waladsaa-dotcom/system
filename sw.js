@@ -1,4 +1,4 @@
-const CACHE = 'system-shell-v1';
+const CACHE = 'system-shell-v3';
 const ASSETS = [
     './',
     './index.html',
@@ -44,6 +44,22 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 })
                 .catch(() => caches.match('./index.html'));
+        })
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    const data = (event.notification && event.notification.data) || {};
+    const message = { type: 'system-quest-open', questId: data.questId || null };
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            const open = list.filter((client) => 'focus' in client)[0];
+            if (open) {
+                open.postMessage(message);
+                return open.focus();
+            }
+            return self.clients.openWindow('./#quests');
         })
     );
 });
