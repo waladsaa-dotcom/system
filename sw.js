@@ -1,4 +1,4 @@
-const CACHE = 'system-shell-v47';
+const CACHE = 'system-shell-v48';
 const ASSETS = [
     './',
     './index.html',
