@@ -2,7 +2,7 @@
     "name": "SYSTEM - Quest Log",
     "short_name": "SYSTEM",
     "description": "Ziad's quest log.",
-    "id": "/",
+    "id": "./",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
