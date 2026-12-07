@@ -1,10 +1,10 @@
-const CACHE = 'system-shell-v11';
+const CACHE = 'system-shell-v12';
 const ASSETS = [
     './',
     './index.html',
     './app.js',
     './style.css',
-    './alert-art-3.0.png',
+    './alert-art-3.1.png',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
