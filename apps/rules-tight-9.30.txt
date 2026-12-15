@@ -1,0 +1,207 @@
+rules_version = '2';
+
+// No Zero Days — tightened rules, matching build 9.30.
+// Posture: deny by default; every rule needs a signed-in user; a document can only be written by
+// the account it belongs to, and the id must agree with the owner; text fields are length-capped.
+// Anything not listed here is closed.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function ownDoc(docId, uid) {
+      return docId.split('_')[0] == uid;
+    }
+    function shortText(v, n) {
+      return v is string && v.size() <= n;
+    }
+
+    // ---- his own profile and everything under it ----
+    // users/{uid}                     { uid, name, handle, bio, ... }
+    // users/{uid}/days/{day}          his days
+    // users/{uid}/posts/{postId}      his posts
+    // users/{uid}/tokens/{token}      the device token for push
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid) && request.resource.data.uid == uid;
+      allow delete: if isSelf(uid);
+    }
+    match /users/{uid}/{doc=**} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // ---- the shared feed ----
+    // id is "<uid>_<postId>"; only that uid writes it, and the shape is fixed.
+    match /feed/{docId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && ownDoc(docId, request.auth.uid)
+                    && request.resource.data.uid == request.auth.uid
+                    && shortText(request.resource.data.text, 600);
+      allow update: if signedIn()
+                    && ownDoc(docId, request.auth.uid)
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && shortText(request.resource.data.text, 600);
+      allow delete: if signedIn()
+                    && ownDoc(docId, request.auth.uid)
+                    && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- stories ----
+    // id is "<uid>_<storyId>"; the audience stays the author's business.
+    match /stories/{docId} {
+      allow read: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || resource.data.get('audience', 'all') == 'all'
+        || resource.data.get('audience', '') == 'public'
+        || request.auth.uid in resource.data.get('audienceIds', [])
+      );
+      allow create: if signedIn()
+                    && ownDoc(docId, request.auth.uid)
+                    && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn()
+                    && ownDoc(docId, request.auth.uid)
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid;
+    }
+
+    // ---- who saw a story ----
+    // id is "<owner>_<story>_<viewer>": a viewer writes only their own row, the owner reads them.
+    match /storyviews/{docId} {
+      allow read: if signedIn() && (
+        resource.data.viewer == request.auth.uid
+        || resource.data.owner == request.auth.uid
+      );
+      allow create: if signedIn()
+                    && request.resource.data.viewer == request.auth.uid
+                    && docId.split('_')[0] == request.resource.data.owner
+                    && docId.split('_')[1] == request.resource.data.story
+                    && docId.split('_')[2] == request.resource.data.viewer;
+      allow update, delete: if false;
+    }
+
+    // ---- usernames, follows, community channels ----
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /follows/{followId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.followerId == request.auth.uid
+                    && request.resource.data.followedId != request.auth.uid;
+      allow delete: if signedIn() && resource.data.followerId == request.auth.uid;
+      allow update: if false;
+    }
+    match /channels/{channelId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow create, delete: if signedIn() && (
+          uid == request.auth.uid
+          || get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid
+        );
+        allow update: if signedIn()
+          && get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+
+    // ---- public cards: what search shows and what a stranger may see ----
+    // Written only by the account itself; readable by any signed-in user.
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid) && request.resource.data.uid == uid
+                    && (!request.resource.data.keys().hasAny(['photo'])
+                        || request.resource.data.photo.size() < 200000);
+      allow delete: if isSelf(uid);
+    }
+
+    // ---- direct messages ----
+    // The chat id is the two uids, sorted and joined with an underscore, so both sides can read it
+    // and nobody else can. A message may only be written by its own sender.
+    match /chats/{chatId} {
+      allow read: if signedIn() && chatId.matches('.*' + request.auth.uid + '.*');
+      allow create, update: if signedIn()
+                    && request.resource.data.members is list
+                    && request.auth.uid in request.resource.data.members;
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if signedIn() && chatId.matches('.*' + request.auth.uid + '.*');
+        allow create: if signedIn()
+                    && request.resource.data.from == request.auth.uid
+                    && chatId.matches('.*' + request.auth.uid + '.*');
+        allow update, delete: if false;
+      }
+    }
+
+
+    // ---- real likes, real comments, real invites (9.28) ----
+    // likes/{postId}/by/{uid}    one row per account per post; only that account writes its row
+    // comments/{postId}/all/{c}  written by its author, readable by every signed-in account
+    // invites/{code}             the owner publishes it; anyone signed in may read it to join
+    // groups/{gid}/members/{uid} a membership row, written only by that member
+    match /likes/{postId}/by/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid) && request.resource.data.uid == uid;
+      allow delete: if isSelf(uid);
+    }
+    match /comments/{postId}/all/{cid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.uid == request.auth.uid
+                    && shortText(request.resource.data.text, 600);
+      // the author may edit or delete it; anyone signed in may add a like, and only that
+      allow update: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+      );
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    match /invites/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update: if signedIn() && resource.data.owner == request.auth.uid;
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    match /groups/{gid} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow create, update: if isSelf(uid) && request.resource.data.uid == uid;
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // ---- blocks and reports ----
+    // A block is a pair document; both sides may read it, only the blocker writes or removes it.
+    // A report can be created by its own author and is never readable from the app.
+    match /blocks/{id} {
+      allow read: if signedIn() && (resource.data.blocker == request.auth.uid
+                                   || resource.data.blocked == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.blocker == request.auth.uid;
+      allow delete: if signedIn() && resource.data.blocker == request.auth.uid;
+      allow update: if false;
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    // ---- everything else is closed ----
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
