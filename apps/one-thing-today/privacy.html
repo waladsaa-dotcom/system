@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية — One Thing Today</title>
+<style>
+  :root{--orange:#f26b21;--orange-deep:#c9530f;--cream:#fff7f0;--ink:#21212a;--grey:#5f6068;--line:#f0e2d6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+    font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;line-height:1.85}
+  .wrap{max-width:780px;margin:0 auto;padding:40px 22px 60px}
+  a{color:var(--orange-deep)}
+  h1{font-size:30px;margin:0 0 6px}
+  h2{font-size:20px;margin:30px 0 8px}
+  h3{font-size:16px;margin:18px 0 4px}
+  p,li{font-size:15px}
+  .meta{color:var(--grey);font-size:13.5px;margin:0 0 22px}
+  ul{padding-inline-start:22px;margin:8px 0}
+  .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+  .en{direction:ltr;text-align:left;font-family:"Segoe UI",system-ui,sans-serif}
+  .en h2{margin-top:26px}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  .top{display:inline-block;margin-bottom:18px;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="top" href="index.html">→ رجوع لصفحة التطبيق</a>
+  <h1>سياسة الخصوصية — One Thing Today</h1>
+  <p class="meta">آخر تحديث: ٢١ ديسمبر ٢٠٢٦ · تنطبق على نسخة الأندرويد ٩.٣٢ وما بعدها</p>
+
+  <p>One Thing Today تطبيق أندرويد بيخليك تنشر حاجة واحدة كل يوم. الصفحة دي بتشرح بالظبط إيه البيانات
+  اللي بتتجمع، فين بتتحفظ، وإيه اللي بيفضل على تليفونك. مفيش هنا كلام عام: كل بند مكتوب على اللي
+  التطبيق بيعمله فعلًا.</p>
+
+  <h2>١. بيانات حسابك</h2>
+  <p>عشان تعمل حساب، التطبيق بيطلب بريد إلكتروني وكلمة سر، أو تسجيل دخول بحساب Google. البريد وكلمة السر
+  بيتحفظوا عند Google Firebase Authentication (كلمة السر متخزّنة مشفّرة عندهم، والتطبيق نفسه مش بيحتفظ
+  بيها). ومعاهم بيتحفظ: اسمك، اسم المستخدم (@)، نبذة قصيرة، وصورة بروفايل مصغّرة.</p>
+
+  <h2>٢. المحتوى اللي بتكتبه</h2>
+  <p>ده بيتحفظ على السيرفر عشان يظهر لباقي الناس اللي بتتابعهم أو في مجموعاتك:</p>
+  <ul>
+    <li>نص البوستات والستوريز (والتعليقات والردود واللايكات).</li>
+    <li>مين بتتابع ومين بيتابعك، وعضويتك في المجموعات، وأكواد الدعوة اللي بتنشرها.</li>
+    <li>رسايل الشات النصية بينك وبين اللي بتكلمهم.</li>
+    <li>البلوك والتقييد والكتم، والبلاغات اللي بتبعتها (البلاغات مش بتتقري من التطبيق).</li>
+    <li>رمز إشعارات الجهاز، عشان يوصلك إشعار لما حد يتفاعل معاك.</li>
+  </ul>
+
+  <h2>٣. اللي بيفضل على تليفونك ومش بيتبعت</h2>
+  <ul>
+    <li>الصور والفيديوهات اللي بتحطها في البوستات — بتتخزن في ذاكرة التطبيق على جهازك.</li>
+    <li>المسودات، وسجل الشات الموجود عندك، والأرشيف المحلي.</li>
+    <li>محادثات المساعد الذكي.</li>
+    <li>مفتاح Gemini بتاعك (لو استخدمت المساعد) — بيتحفظ على الجهاز، ومش بيتبعت لأي حد غير Google وقت
+    ما تسأل سؤال.</li>
+  </ul>
+  <p>استثناء واحد: صورة البروفايل بتتحوّل لصورة مصغّرة صغيرة وبتتحفظ مع بيانات حسابك عشان تظهر للناس.</p>
+
+  <h2>٤. المساعد الذكي</h2>
+  <p>لو كتبت للمساعد جوه التطبيق، نص رسالتك (ومعاها آخر رسايل من المحادثة عشان السياق) بيتبعت لـ
+  Google Gemini باستخدام <b>مفتاحك انت</b>. مفيش أي حاجة تانية من التطبيق بتتبعت في الطلب ده.
+  لو حطيت رابط بروكسي بتاعك، الطلب بيروح عليه بدل ما يروح على Google مباشرة.</p>
+
+  <h2>٥. الإشعارات</h2>
+  <p>عشان الإشعار يوصل والتطبيق مقفول، التطبيق بيستخدم خدمة <b>ntfy.sh</b> المجانية كقناة تمرير.
+  يعني نص البوست واسم صاحبه بيمر على الخدمة دي في لحظة الإشعار. لو قفلت الإشعارات من الإعدادات،
+  مفيش حاجة بتمر.</p>
+
+  <h2>٦. إيه اللي التطبيق مش بيعمله</h2>
+  <ul>
+    <li>مفيش إعلانات، ومفيش أي حزمة تتبّع أو تحليلات.</li>
+    <li>مفيش بيع أو تأجير لبياناتك لأي حد.</li>
+    <li>مفيش قراءة لموقعك، ولا لمكالماتك، ولا لدفتر جهات الاتصال بتاعك.</li>
+    <li>مفيش وصول للكاميرا أو الميكروفون غير لما تفتح الصور أو الستوري أو الرسالة الصوتية بنفسك.</li>
+  </ul>
+
+  <h2>٧. فين البيانات وبتتحفظ قد إيه</h2>
+  <p>بيانات الحساب والمحتوى على Google Firebase (مشروع no-zero-days-1c890) على سيرفرات Google،
+  وكل الاتصال بين التطبيق والسيرفر مشفّر بـ HTTPS. البيانات بتفضل موجودة طول ما حسابك موجود.</p>
+
+  <h2>٨. اختياراتك وحقوقك</h2>
+  <ul>
+    <li>تقدر تخلي حسابك خاص، وتحجب أو تقيّد أو تكتم أي حد، وتخفي عدد اللايكات.</li>
+    <li>تقدر تأرشف أو تحذف بوستاتك.</li>
+    <li>«حذف الحساب» في الإعدادات بيمسح بياناتك من على تليفونك ويسجّل خروجك. <b>بيانات السيرفر
+    مش بتتمسح أوتوماتيك بالزرار ده</b> — لو عايز حسابك ومحتواك يتشالوا من السيرفر كمان، ابعت طلب
+    من قناة التواصل تحت وهنشيلهم.</li>
+  </ul>
+
+  <h2>٩. الأطفال</h2>
+  <p>التطبيق مش موجّه لأقل من ١٣ سنة، ومابنقبلش حسابات للأعمار دي.</p>
+
+  <h2>١٠. تغييرات على السياسة</h2>
+  <p>لو حصل تغيير في اللي بيتم جمعه، الصفحة دي هتتحدث وبيتغير تاريخ آخر تحديث فوق. النسخة المعمول
+  بيها هي اللي على الصفحة دي.</p>
+
+  <h2>١١. التواصل</h2>
+  <div class="box">
+    لأي سؤال عن الخصوصية أو طلب حذف بيانات من السيرفر:
+    <a href="https://github.com/waladsaa-dotcom/system/issues">github.com/waladsaa-dotcom/system/issues</a>
+  </div>
+
+  <hr>
+
+  <div class="en">
+    <h2>Privacy policy — English summary</h2>
+    <p>One Thing Today is an Android app for posting one thing a day. This is a summary of the Arabic
+    policy above, which is the authoritative text.</p>
+    <p><b>Account data:</b> email and password (or Google sign-in) held by Google Firebase
+    Authentication; display name, handle, bio and a small profile photo thumbnail.</p>
+    <p><b>Content you create</b> is stored on Google Firebase (project no-zero-days-1c890) so other
+    people can see it: post and story text, likes, comments and replies, follows, group memberships,
+    invite codes, text chat messages, blocks, reports, and a device push token.</p>
+    <p><b>Stays on your phone:</b> photos and videos attached to posts, drafts, your local chat
+    history, assistant conversations, and your own Gemini key.</p>
+    <p><b>Assistant:</b> only when you use it, your message and recent turns are sent to Google
+    Gemini with your own key (or to your own proxy if you set one).</p>
+    <p><b>Notifications</b> are relayed through ntfy.sh, a free third-party relay, which sees the post
+    text at the moment of delivery.</p>
+    <p><b>We do not</b> show ads, run analytics or tracking SDKs, sell data, read your location,
+    contacts or calls. Camera and microphone are used only when you open the camera, a story or a
+    voice message.</p>
+    <p><b>Deleting your account</b> in Settings wipes the data on your phone and signs you out; server
+    data is not deleted automatically by that button — request it through the contact link and it
+    will be removed. Not for anyone under 13.</p>
+  </div>
+</div>
+</body>
+</html>
