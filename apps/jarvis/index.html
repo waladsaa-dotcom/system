@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS — Arabic voice assistant for Android</title>
+<style>
+  :root{--bg:#07090c;--panel:#0b1017;--line:#16212d;--txt:#cfdde8;--dim:#8ba0b3;--cy:#5fd0ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 50% -10%,#0d1a24 0%,#07090c 55%);color:var(--txt);
+       font:16px/1.7 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:56px 22px 90px}
+  .hero{text-align:center;padding:26px 0 8px}
+  .orb{width:210px;height:210px;margin:8px auto 26px;border-radius:50%;position:relative;
+       background:radial-gradient(circle at 50% 50%,rgba(95,208,255,.10),rgba(95,208,255,0) 62%);}
+  .orb:before,.orb:after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;
+       transform:translate(-50%,-50%) rotate(-16deg)}
+  .orb:before{width:196px;height:96px;border:2px solid rgba(160,230,255,.85);
+       box-shadow:0 0 22px rgba(95,208,255,.55),inset 0 0 22px rgba(95,208,255,.35)}
+  .orb:after{width:150px;height:70px;border:1px solid rgba(120,200,240,.35);transform:translate(-50%,-50%) rotate(-16deg) scale(1.18)}
+  .mark{font-family:ui-monospace,Menlo,monospace;letter-spacing:.34em;font-size:30px;color:#eaf8ff;
+        text-shadow:0 0 26px rgba(95,208,255,.35)}
+  .sub{font-family:ui-monospace,Menlo,monospace;letter-spacing:.3em;font-size:11px;color:var(--cy);margin-top:8px}
+  .tag{margin:18px auto 0;max-width:520px;color:#b9cddd;font-size:17px}
+  h2{font-size:17px;margin:38px 0 10px;color:#eaf6ff;font-weight:600}
+  p,li{color:var(--txt)}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:5px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+  .note{border-left:2px solid var(--cy);padding-left:14px;color:#a9c0d2;font-size:15px}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 6px}
+  .btn{display:inline-block;padding:12px 22px;border-radius:10px;border:1px solid #1d3a4c;
+       background:#0d1a23;color:#dff3ff;text-decoration:none;font-size:15px}
+  .btn.primary{background:linear-gradient(180deg,#123246,#0c2230);border-color:#2a5b73;
+       box-shadow:0 0 22px rgba(95,208,255,.18)}
+  a{color:var(--cy)}
+  .appicon{border-radius:26px;box-shadow:0 0 40px rgba(95,208,255,.18);margin:0 auto 22px;display:block}
+  .dl{text-align:center;color:var(--dim);font-size:14px;margin:4px 0 0}
+  .shots{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
+  .shots figure{margin:0;width:220px}
+  .shots img{width:100%;border-radius:16px;border:1px solid var(--line);display:block}
+  .shots figcaption{color:var(--dim);font-size:13px;text-align:center;margin-top:8px}
+  .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+  .ar{direction:rtl;text-align:right;font-size:17px;color:#c8dbe9;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img class="appicon" src="icon.png" alt="JARVIS icon" width="132" height="132">
+    <div class="mark">J A R V I S</div>
+    <div class="sub">PERSONAL AI SYSTEM</div>
+    <div class="tag">An Arabic voice assistant for Android that acts on the phone itself.</div>
+  </div>
+
+  <div class="btns">
+    <a class="btn primary" href="jarvis-10.31.apk" download>Download APK · 10.31</a>
+    <a class="btn" href="privacy.html">Privacy policy</a>
+    <a class="btn" href="mailto:ziad404walid@gmail.com">Contact</a>
+  </div>
+  <p class="dl">Android · 6.5 MB · sideload, not from Google Play. Chrome will ask you to allow the install.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Listens and answers out loud in Arabic, in a natural voice.</li>
+    <li>Sets alarms and reminders, and fires them on time.</li>
+    <li>Reads what is on your screen and acts on it for you: tapping, scrolling, typing.</li>
+    <li>Takes screenshots and records the screen.</li>
+    <li>Opens apps, sends a WhatsApp message to the contact you name, places a call.</li>
+    <li>Tells you the weather and today's calendar.</li>
+    <li>Keeps a floating orb over other apps, so you can ask about what you are looking at.</li>
+  </ul>
+
+  <h2>Screens</h2>
+  <div class="shots">
+    <figure><img src="screenshot-main.png" alt="JARVIS main screen"><figcaption>Main screen</figcaption></figure>
+    <figure><img src="screenshot-settings.png" alt="JARVIS settings"><figcaption>Settings</figcaption></figure>
+  </div>
+
+  <h2>What it needs</h2>
+  <div class="card">
+    <p style="margin-top:0"><strong>Your own Gemini API key.</strong> Paste it once in Settings. It stays on the phone and is used only for the app's calls to Google's API. Without a key the app opens but cannot think or speak.</p>
+    <p style="margin-bottom:0">On first run Android asks for microphone, notifications, drawing over other apps, and accessibility. Contacts, camera, SMS and files are asked for only when you use a command that needs them.</p>
+  </div>
+
+  <h2>About this build</h2>
+  <p class="note">This build is version 10.31. The header on the main screen reads <strong>T.O.R.V.I.S</strong> while the app itself is named JARVIS. That is a leftover label in the header of this older build, not a different app.</p>
+
+  <h2>Privacy in one line</h2>
+  <p>No account, no analytics, no ads, no developer server. Your conversations and key stay on your phone. The only things that leave it are your own requests to Google's Gemini API and weather lookups to Open-Meteo. The full detail is in the <a href="privacy.html">privacy policy</a>.</p>
+
+  <h2>بالعربي</h2>
+  <p class="ar">جارفيس مساعد صوتي عربي لأندرويد: بينفّذ الأوامر على التليفون نفسه، يقرا الشاشة، يضبط المنبهات، يفتح التطبيقات، ويجاوب بصوت عربي.</p>
+  <p class="ar">محتاج مفتاح Gemini بتاعك، بيتحفظ على التليفون بس. مفيش حساب، مفيش إعلانات، ومفيش سيرفر للمطوّر.</p>
+
+  <div class="foot">JARVIS · com.ziad.jarvis · version 10.31 · by Ziad Walid · <a href="mailto:ziad404walid@gmail.com">ziad404walid@gmail.com</a></div>
+</div>
+</body>
+</html>
