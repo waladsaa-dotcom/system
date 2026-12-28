@@ -8697,21 +8697,21 @@ function regen(m,f,rx,ry,tint,ns){
   m.color.setHex(tint===undefined?0xffffff:tint);
   m.needsUpdate=true; return m;
 }
-regen(matStone,'ashlar_large',3.8,2.5,0xc9b795,1.15);
-regen(matStoneWarm,'ashlar_small',3.6,2.3,0xd0bd98,1.05);
+regen(matStone,'ashlar_large',3.8,2.5,0x8a7c60,1.15);
+regen(matStoneWarm,'ashlar_small',3.6,2.3,0x93835f,1.05);
 regen(matCath,'ashlar_large',4.4,4.4,0x423626,1.35);   // regen sets the hex as LINEAR
-regen(matPlaster,'plaster_grey',3.0,2.5,0xa9a6a0,0.7);
-regen(matPlaster2,'plaster_grey',2.8,2.3,0xa3a09b,0.7);
-regen(matPlaster3,'plaster_grey',2.7,2.2,0xaeaba5,0.7);
-regen(matWood,'oak_dark',1.6,3.0,0xe4ded6,1.0);
-regen(matWoodDark,'oak_dark',1.3,3.2,0xd8d2ca,1.0);
+regen(matPlaster,'plaster_grey',3.0,2.5,0x8f8c86,0.7);
+regen(matPlaster2,'plaster_grey',2.8,2.3,0x8a8780,0.7);
+regen(matPlaster3,'plaster_grey',2.7,2.2,0x94918b,0.7);
+regen(matWood,'oak_dark',1.6,3.0,0x9a938a,1.0);
+regen(matWoodDark,'oak_dark',1.3,3.2,0x8a847a,1.0);
 regen(matCobble,'cobble_wet',88,148,0xa08e78,1.2);
 // wet stone: dark albedo, low roughness, a little metalness so the light glides off it
 matCobble.color.setHex(0x5c5148); matCobble.roughness=0.26; matCobble.metalness=0.34; matCobble.envMapIntensity=1.45; matCobble.needsUpdate=true;
 regen(matGlassCold,'glass_leaded',1,1.3,0xffffff,0.35);
 regen(matGlassLit,'glass_leaded',1,1.3,0xe8d6b4,0.35);
-matTiles.map=genTex('slate_roof',3,2); matTiles.color.setHex(0x8f959d); matTiles.needsUpdate=true;
-matLead.map=genTex('slate_roof',3,2); matLead.color.setHex(0x8b9196); matLead.needsUpdate=true;
+matTiles.map=genTex('slate_roof',3,2); matTiles.color.setHex(0x4a4d52); matTiles.needsUpdate=true;
+matLead.map=genTex('slate_roof',3,2); matLead.color.setHex(0x44484c); matLead.needsUpdate=true;
 matIron.map=genTex('iron_wrought',1,1); matIron.color.setRGB(2.1,2.1,2.1); matIron.needsUpdate=true;
 
 
@@ -9921,7 +9921,7 @@ laundry(-3.2,5.1,-26.0,3.0,Math.PI/2);
 // ---------- light ----------
 scene.add(new THREE.HemisphereLight(0xc7b79c,0x4e4030,0.20));
 var amb=new THREE.AmbientLight(0xa89a82,0.13); scene.add(amb);
-var sun=new THREE.DirectionalLight(0xffc27a,2.95);   // ~2800 K, low and warm
+var sun=new THREE.DirectionalLight(0xffc27a,2.20);   // ~2800 K, low and warm
 sun.position.set(-46,40,56);   // ~29 deg above the horizon sun.castShadow=true;    // ~19 deg above the horizon, from behind-left
 sun.shadow.mapSize.set(4096,4096);
 sun.shadow.camera.left=-58; sun.shadow.camera.right=58; sun.shadow.camera.top=58; sun.shadow.camera.bottom=-58;
@@ -9938,7 +9938,7 @@ var bounce=new THREE.PointLight(0xffb478,0.95,40,2.0); bounce.position.set(2.5,5
 var jettyGlow=new THREE.PointLight(0xffc79a,0.16,12,2.0); jettyGlow.position.set(-2.6,3.4,1.5); scene.add(jettyGlow); scene.add(bounce);
 // sun shaft through the haze
 var haze=new THREE.Mesh(new THREE.PlaneGeometry(60,30),
-  new THREE.MeshBasicMaterial({color:0xffd9a8,transparent:true,opacity:0.035,depthWrite:false,side:THREE.DoubleSide}));
+  new THREE.MeshBasicMaterial({color:0xffd9a8,transparent:true,opacity:0.0,depthWrite:false,side:THREE.DoubleSide}));
 haze.position.set(-6,10,-30); haze.rotation.y=0.9; scene.add(haze);
 
 // warm bloom at the vanishing point
