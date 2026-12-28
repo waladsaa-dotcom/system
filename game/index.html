@@ -8654,8 +8654,8 @@ matCobble.onBeforeCompile=function(sh){
     ' roughnessFactor=mix(roughnessFactor,0.62,pm);');
 };
 
-var matPuddle=new THREE.MeshStandardMaterial({color:0x3a352d,metalness:0.92,roughness:0.06,
-  envMap:window.__skyTex||null,envMapIntensity:1.35});
+var matPuddle=new THREE.MeshStandardMaterial({color:0x1c1a16,metalness:0.80,roughness:0.14,
+  envMap:window.__skyTex||null,envMapIntensity:0.75,transparent:true,opacity:0.85});
 PUD_SPOTS.forEach(function(pp){
   var g2=new THREE.CircleGeometry(1,28);
   var m2=new THREE.Mesh(g2,matPuddle);
