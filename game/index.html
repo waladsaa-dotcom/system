@@ -8699,7 +8699,7 @@ function regen(m,f,rx,ry,tint,ns){
 }
 regen(matStone,'ashlar_large',3.8,2.5,0x8a7c60,1.15);
 regen(matStoneWarm,'ashlar_small',3.6,2.3,0x93835f,1.05);
-regen(matCath,'ashlar_large',4.4,4.4,0x423626,1.35);   // regen sets the hex as LINEAR
+regen(matCath,'ashlar_large',8.0,8.0,0x2b2419,1.8);   // regen sets the hex as LINEAR
 regen(matPlaster,'ashlar_small',3.0,2.5,0x5f5a50,0.9);
 regen(matPlaster2,'ashlar_small',2.8,2.3,0x585349,0.9);
 regen(matPlaster3,'ashlar_small',2.7,2.2,0x67614f,0.9);
@@ -9948,9 +9948,9 @@ haze.position.set(-6,10,-30); haze.rotation.y=0.9; scene.add(haze);
   g.addColorStop(0,'rgba(255,226,178,0.95)');g.addColorStop(0.35,'rgba(255,206,140,0.45)');g.addColorStop(1,'rgba(255,190,120,0)');
   x.fillStyle=g;x.fillRect(0,0,256,256);
   var t=new THREE.CanvasTexture(c);
-  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,opacity:0.14}));
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,opacity:0.02}));
   sp.position.set(-3,12,-84); sp.scale.set(30,20,1); scene.add(sp);
-  var sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,opacity:0.06}));
+  var sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,opacity:0.0}));
   sp2.position.set(-2,4,-58); sp2.scale.set(20,14,1); scene.add(sp2);
 })();
 
