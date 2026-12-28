@@ -9820,8 +9820,8 @@ haze.position.set(-6,10,-30); haze.rotation.y=0.9; scene.add(haze);
 // ---------- CROWD (Quaternius RPG Characters + Animated Women, CC0) ----------
 var crowdMixers=[];
 cam.layers.enable(1);
-var crowdFill=new THREE.DirectionalLight(0xffd6ab,2.1);   // lights the fronts of the crowd
-crowdFill.position.set(3.5,4.5,16); crowdFill.target.position.set(0,1.0,-16);
+var crowdFill=new THREE.DirectionalLight(0xffd6ab,1.75);   // warm fill in front of the crowd, chest height
+crowdFill.position.set(2.5,1.6,14); crowdFill.target.position.set(0,1.3,-14); crowdFill.castShadow=false;
 crowdFill.layers.set(1); scene.add(crowdFill); scene.add(crowdFill.target);
 [[0.0,3.2,-8.0],[0.4,3.4,-19.0],[-0.6,3.2,-29.0]].forEach(function(cp){
   var cl=new THREE.PointLight(0xffd2a4,0.55,14,2.0); cl.position.set(cp[0],cp[1],cp[2]); scene.add(cl);
@@ -10047,17 +10047,13 @@ function _crowdTick(){ window.__crowdN++; if(window.__crowdN>=5){ window.__crowd
         } });
         scene.add(c);
         if(M[2]){
-          var PP=[[0.62,0.28,0.22],[0.26,0.34,0.46],[0.40,0.42,0.26],[0.66,0.62,0.52],[0.55,0.42,0.30],[0.28,0.27,0.25],[0.72,0.55,0.26]];
-          var pc=PP[sp[4]%PP.length], skinC=[0.74,0.54,0.42];
           c.traverse(function(m){ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true;
-            if(m.material){ m.material=m.material.clone(); m.material.side=THREE.FrontSide; m.material.map=null;
-              var nm2=((m.material.name||'')+' '+(m.name||'')).toLowerCase();
-              var isSkin=/head|face|skin|hand|eye/.test(nm2);
-              var cc=isSkin?skinC:pc;
-              m.material.color.setRGB(cc[0],cc[1],cc[2]).convertSRGBToLinear();
-              if(m.material.emissive){ m.material.emissive.setRGB(cc[0]*0.26,cc[1]*0.26,cc[2]*0.26).convertSRGBToLinear(); m.material.emissiveIntensity=1.0; }
-              m.material.metalness=isSkin?0.0:0.10; m.material.roughness=0.86; m.material.needsUpdate=true;
-              if(sp[4]===0) console.log('CROWDMAT '+M[0]+' ['+nm2+'] skin='+isSkin); } } });
+            if(m.material){ m.material=m.material.clone(); m.material.side=THREE.FrontSide;
+              if(m.material.map){ m.material.map.encoding=THREE.sRGBEncoding; m.material.map.needsUpdate=true; }
+              if(m.material.color) m.material.color.setRGB(1,1,1);
+              if(m.material.emissive) m.material.emissive.setRGB(0,0,0);
+              m.material.metalness=0.0; m.material.roughness=0.82;
+              m.material.needsUpdate=true; } } });
           window.__needIdle.push(c);
         }
         if(M[0]==='WomanA' && sp[1]>-9.6 && sp[1]<-5.0){ c.rotation.y=Math.PI*0.97; }
