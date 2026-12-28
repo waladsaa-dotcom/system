@@ -8494,7 +8494,7 @@ scene.background=new THREE.Color(0xe4d3b4);
   dome.renderOrder=-1; scene.add(dome); window.__skyDome=dome;
   console.log('SKY background texture set + dome');
 })();
-scene.fog=new THREE.FogExp2(0xc9b394,0.0034);
+scene.fog=new THREE.FogExp2(0xd6b98d,0.0034);
 var cam=new THREE.PerspectiveCamera(40,W/H,0.15,400);
 cam.layers.enable(2);   // interior is on its own light layer
 // interior shot: three.js tests light layers against the CAMERA, not against each object, so the only
@@ -8699,7 +8699,7 @@ function regen(m,f,rx,ry,tint,ns){
 }
 regen(matStone,'ashlar_large',3.8,2.5,0x8a7c60,1.15);
 regen(matStoneWarm,'ashlar_small',3.6,2.3,0x93835f,1.05);
-regen(matCath,'ashlar_large',8.0,8.0,0x2b2419,1.8);   // regen sets the hex as LINEAR
+regen(matCath,'ashlar_large',13.0,13.0,0x2b2419,1.8);   // regen sets the hex as LINEAR
 regen(matPlaster,'ashlar_small',3.0,2.5,0x5f5a50,0.9);
 regen(matPlaster2,'ashlar_small',2.8,2.3,0x585349,0.9);
 regen(matPlaster3,'ashlar_small',2.7,2.2,0x67614f,0.9);
@@ -9724,6 +9724,53 @@ var CAT=new THREE.Group(); scene.add(CAT);   // the whole cathedral, so its heig
     var ring=new THREE.Mesh(new THREE.TorusGeometry(2.2+ri*1.15,0.13,6,28),matStoneWarm);
     ring.position.set(-1,21,cz+17.95); CAT.add(ring);
   }
+  // ---- depth: recessed arch ring of separate voussoirs round the rose window ----
+  (function(){
+    var dark=new THREE.MeshStandardMaterial({color:0x241d14,roughness:1.0});
+    var recess=new THREE.Mesh(new THREE.CircleGeometry(6.35,44),dark);
+    recess.position.set(-1,21,cz+17.52); CAT.add(recess);
+    for(var v=0;v<26;v++){
+      var a=v*Math.PI*2/26;
+      var vb=new THREE.Mesh(new THREE.BoxGeometry(0.62,1.25,0.62),matCath);
+      vb.position.set(-1+Math.cos(a)*5.95,21+Math.sin(a)*5.95,cz+17.95);
+      vb.rotation.z=a; vb.castShadow=true; CAT.add(vb);
+    }
+    var band=new THREE.Mesh(new THREE.TorusGeometry(6.55,0.30,8,44),matCath);
+    band.position.set(-1,21,cz+17.9); band.castShadow=true; CAT.add(band);
+    var band2=new THREE.Mesh(new THREE.TorusGeometry(6.95,0.18,8,44),matStoneWarm);
+    band2.position.set(-1,21,cz+17.72); CAT.add(band2);
+  })();
+  // ---- depth: pilasters on the facade, standing 0.45 proud so they catch the side light ----
+  for(var pl=-1;pl<=1;pl+=2){
+    for(var pj=0;pj<2;pj++){
+      var pxx=-1+pl*(6.9+pj*4.4);
+      var pil2=new THREE.Mesh(new THREE.BoxGeometry(0.95,27,0.9),matCath);
+      pil2.position.set(pxx,14.5,cz+17.6); pil2.castShadow=true; CAT.add(pil2);
+      var pcap=new THREE.Mesh(new THREE.BoxGeometry(1.35,0.5,1.25),matStoneWarm);
+      pcap.position.set(pxx,28.2,cz+17.6); pcap.castShadow=true; CAT.add(pcap);
+      var pbas=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.6,1.2),matStoneWarm);
+      pbas.position.set(pxx,1.2,cz+17.6); CAT.add(pbas);
+      var pshade=new THREE.Mesh(new THREE.BoxGeometry(0.12,27,0.06),
+        new THREE.MeshStandardMaterial({color:0x1d170f,roughness:1.0}));
+      pshade.position.set(pxx-pl*0.52,14.5,cz+18.02); CAT.add(pshade);
+    }
+  }
+  // ---- depth: heavy moulded cornice with a dark shadow gap under it ----
+  var cor2=new THREE.Mesh(new THREE.BoxGeometry(20.4,1.1,1.5),matCath);
+  cor2.position.set(-1,31.4,cz+17.9); cor2.castShadow=true; CAT.add(cor2);
+  var cor3=new THREE.Mesh(new THREE.BoxGeometry(20.9,0.42,1.9),matStoneWarm);
+  cor3.position.set(-1,32.3,cz+18.0); cor3.castShadow=true; CAT.add(cor3);
+  var corSh=new THREE.Mesh(new THREE.BoxGeometry(20.2,0.9,0.08),
+    new THREE.MeshStandardMaterial({color:0x1b150e,roughness:1.0}));
+  corSh.position.set(-1,30.6,cz+18.02); CAT.add(corSh);
+  // ---- depth: chunky crenellations that throw their own shadow ----
+  for(var cr2=0;cr2<9;cr2++){
+    var cxx=-11.0+cr2*2.6;
+    var cb2=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.9,1.5),matCath);
+    cb2.position.set(cxx,34.6,cz+17.2); cb2.castShadow=true; CAT.add(cb2);
+    var cs2=new THREE.Mesh(new THREE.BoxGeometry(1.35,0.26,1.7),matStoneWarm);
+    cs2.position.set(cxx,35.65,cz+17.2); cs2.castShadow=true; CAT.add(cs2);
+  }
   // parapet pinnacles across the whole facade
   for(var pi2=0;pi2<9;pi2++){
     var px2=-11.2+pi2*2.8;
@@ -9919,16 +9966,16 @@ laundry(-3.2,5.1,-26.0,3.0,Math.PI/2);
 // ivy kept off the near walls; it only reads as growth at distance
 
 // ---------- light ----------
-scene.add(new THREE.HemisphereLight(0xc7b79c,0x4e4030,0.20));
-var amb=new THREE.AmbientLight(0xa89a82,0.13); scene.add(amb);
-var sun=new THREE.DirectionalLight(0xffc27a,2.20);   // ~2800 K, low and warm
+scene.add(new THREE.HemisphereLight(0xd0b98c,0x6a5230,0.22));
+var amb=new THREE.AmbientLight(0xbda077,0.15); scene.add(amb);
+var sun=new THREE.DirectionalLight(0xffb05c,2.45);   // ~2800 K, low and warm
 sun.position.set(-46,40,56);   // ~29 deg above the horizon sun.castShadow=true;    // ~19 deg above the horizon, from behind-left
 sun.shadow.mapSize.set(4096,4096);
 sun.shadow.camera.left=-58; sun.shadow.camera.right=58; sun.shadow.camera.top=58; sun.shadow.camera.bottom=-58;
 sun.shadow.camera.near=1; sun.shadow.camera.far=220;
 sun.shadow.bias=-0.0005; sun.shadow.normalBias=0.06; sun.shadow.radius=3.2;
 scene.add(sun); scene.add(sun.target); sun.target.position.set(-1,0,-30);
-var frontFill=new THREE.DirectionalLight(0xffc79a,0.28);   // fills the shadow side, no shadows
+var frontFill=new THREE.DirectionalLight(0xffa552,0.24);   // fills the shadow side, no shadows
 frontFill.position.set(1.5,2.6,18); frontFill.target.position.set(0,1.0,-14);
 scene.add(frontFill); scene.add(frontFill.target);
 // lane bounce lights: pulled. At 0.55 / range 14 they blew the whole frame to white.
@@ -9991,7 +10038,7 @@ haze.position.set(-6,10,-30); haze.rotation.y=0.9; scene.add(haze);
 // ---------- CROWD (Quaternius RPG Characters + Animated Women, CC0) ----------
 var crowdMixers=[];
 cam.layers.enable(1);
-var crowdFill=new THREE.DirectionalLight(0xffd6ab,1.75);   // warm fill in front of the crowd, chest height
+var crowdFill=new THREE.DirectionalLight(0xffb066,1.05);   // warm fill in front of the crowd, chest height
 crowdFill.position.set(2.5,1.6,14); crowdFill.target.position.set(0,1.3,-14); crowdFill.castShadow=false;
 crowdFill.layers.set(1); scene.add(crowdFill); scene.add(crowdFill.target);
 [[0.0,3.2,-8.0],[0.4,3.4,-19.0],[-0.6,3.2,-29.0]].forEach(function(cp){
@@ -10014,7 +10061,7 @@ function _crowdTick(){ window.__crowdN++; if(window.__crowdN>=5){ window.__crowd
     ['Knight',  'mixamo/knight.glb',1],
     ['Paladin', 'mixamo/paladin.glb',1],
     ['Guard',   'mixamo/guard.glb',1],
-    ['Peasant', 'mixamo/peasant.glb',1],
+    ['Peasant', 'mixamo/peasant_man.glb',1],
     ['Elder',   'mixamo/elder.glb',1]
   ];
   window.__idleClip=null; window.__needIdle=[];
