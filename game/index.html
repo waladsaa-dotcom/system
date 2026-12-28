@@ -8429,7 +8429,7 @@ var W=Math.round(+(_Q.get('w')||window.innerWidth||1280)), H=Math.round(+(_Q.get
 var renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H); renderer.setPixelRatio(1);
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.92;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.90;
 renderer.autoClear=false;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -8440,32 +8440,61 @@ scene.background=new THREE.Color(0xe4d3b4);
   var c=document.createElement('canvas'); c.width=1024; c.height=512;
   var x=c.getContext('2d');
   var g=x.createLinearGradient(0,0,0,512);
-  g.addColorStop(0.00,'#3f5f86');
-  g.addColorStop(0.18,'#51708a');
-  g.addColorStop(0.32,'#6f89a6');
-  g.addColorStop(0.42,'#93a3ae');
-  g.addColorStop(0.475,'#b9b6a4');
-  g.addColorStop(0.500,'#d3c1a1');   // narrow pale strip right at the horizon
-  g.addColorStop(0.520,'#dcc094');
-  g.addColorStop(1.00,'#d8bd93');
+  g.addColorStop(0.00,'#6f93b4');   // zenith
+  g.addColorStop(0.250,'#7fa0bd');
+  g.addColorStop(0.350,'#93aec6');
+  g.addColorStop(0.400,'#a9bccd');   // top of frame: light blue
+  g.addColorStop(0.440,'#c3c8c2');
+  g.addColorStop(0.470,'#e6c3a2');
+  g.addColorStop(0.500,'#f2b489');   // horizon: faint orange-pink
+  g.addColorStop(0.530,'#d9a888');
+  g.addColorStop(0.620,'#b8957a');
+  g.addColorStop(1.00,'#9c7f64');
   x.fillStyle=g; x.fillRect(0,0,1024,512);
   // soft cloud band: warm-white blobs, denser toward the horizon
-  for(var ci=0;ci<26;ci++){
-    var cx2=(ci*137)%1024, cy2=120+((ci*211)%150), rr=40+((ci*53)%70);
-    var cg=x.createRadialGradient(cx2,cy2,1,cx2,cy2,rr);
-    var a2=0.05+((ci*7)%5)*0.012;
-    cg.addColorStop(0,'rgba(255,244,226,'+a2.toFixed(3)+')');
-    cg.addColorStop(1,'rgba(255,240,220,0)');
-    x.fillStyle=cg; x.beginPath(); x.ellipse(cx2,cy2,rr*1.9,rr*0.6,0,0,6.283); x.fill();
+  // warm glow where the low sun sits (left of the street axis)
+  var sg=x.createRadialGradient(700,300,4,700,300,300);
+  sg.addColorStop(0,'rgba(255,226,168,0.55)');
+  sg.addColorStop(0.35,'rgba(255,208,150,0.24)');
+  sg.addColorStop(1,'rgba(255,200,140,0)');
+  // glow off for now: it was washing the whole dome toward white
+  // cloud clusters: a pale lit crown over a cool shaded base, thicker toward the horizon
+  function cloud(cx2,cy2,sc,seed){
+    var puffs=6+((seed*3)%4);
+    for(var k2=0;k2<puffs;k2++){
+      var ox=((k2*37+seed*53)%100)/100-0.5, oy=((k2*61+seed*29)%100)/100-0.5;
+      var pr=(0.30+((k2*17+seed*11)%60)/160)*sc;
+      var px3=cx2+ox*sc*1.9, py3=cy2+oy*sc*0.42;
+      var cg2=x.createRadialGradient(px3,py3,1,px3,py3,pr);
+      cg2.addColorStop(0,'rgba(255,238,214,0.13)');
+      cg2.addColorStop(0.55,'rgba(252,230,204,0.05)');
+      cg2.addColorStop(1,'rgba(246,240,232,0)');
+      x.fillStyle=cg2; x.beginPath(); x.ellipse(px3,py3,pr*1.35,pr*0.72,0,0,6.283); x.fill();
+      // shaded underside
+      var cg3=x.createRadialGradient(px3,py3+pr*0.34,1,px3,py3+pr*0.34,pr*0.95);
+      cg3.addColorStop(0,'rgba(214,182,150,0.05)');
+      cg3.addColorStop(1,'rgba(206,176,152,0)');
+      x.fillStyle=cg3; x.beginPath(); x.ellipse(px3,py3+pr*0.34,pr*1.2,pr*0.52,0,0,6.283); x.fill();
+    }
+  }
+  for(var ci=0;ci<6;ci++){
+    cloud(60+((ci*271)%900), 168+((ci*97)%70), 30+((ci*71)%34), ci+1);
+  }
+  for(var ci2=0;ci2<3;ci2++){
+    cloud(140+((ci2*331)%760), 214+((ci2*47)%26), 52+((ci2*53)%30), ci2+31);
   }
   var t=new THREE.CanvasTexture(c);
   t.mapping=THREE.EquirectangularReflectionMapping;
   t.encoding=THREE.sRGBEncoding;
   if(THREE.SRGBColorSpace!==undefined) t.colorSpace=THREE.SRGBColorSpace;
-  scene.background=t;
-  console.log('SKY background texture set');
+  scene.background=t; window.__skyTex=t;
+  // and the same gradient on a real dome, because the background pass was not reaching the frame
+  var dome=new THREE.Mesh(new THREE.SphereGeometry(320,40,24),
+    new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));
+  dome.renderOrder=-1; scene.add(dome); window.__skyDome=dome;
+  console.log('SKY background texture set + dome');
 })();
-scene.fog=new THREE.FogExp2(0xa89a84,0.0026);
+scene.fog=new THREE.FogExp2(0xc9b394,0.0034);
 var cam=new THREE.PerspectiveCamera(40,W/H,0.15,400);
 cam.layers.enable(2);   // interior is on its own light layer
 // interior shot: three.js tests light layers against the CAMERA, not against each object, so the only
@@ -8607,7 +8636,7 @@ var matWood=mk(set2k('WoodFloor051g',2.0,1.0),null,0,0x241f1b,0.94,0,1.25);
 var matWoodDark=mk(set2k('WoodFloor051g',1.4,1.0),null,0,0x1d1915,0.92,0,1.0);
 var CBT=acg('cobble','cobblestone_01g',86,146);
 var matCobble=new THREE.MeshPhysicalMaterial({map:CBT.c,normalMap:CBT.n,roughnessMap:CBT.r,
-  color:0xffffff,roughness:0.94,metalness:0.0,clearcoat:0.0,clearcoatRoughness:1.0});
+  color:0xb3a48f,roughness:0.62,metalness:0.10,clearcoat:0.28,clearcoatRoughness:0.55});
 matCobble.normalScale=new THREE.Vector2(1.5,1.5);
 var PUD_SPOTS=[[-2.5,-4.2,2.2,1.3,0.3],[2.7,-6.8,1.9,1.2,-0.5],[-3.3,-11.0,1.7,1.0,0.9],[3.1,-14.2,1.2,0.8,0.2],
                [-3.0,-18.6,1.4,0.9,1.2],[2.9,-22.0,1.1,0.7,-0.3],
@@ -8625,11 +8654,20 @@ matCobble.onBeforeCompile=function(sh){
     ' roughnessFactor=mix(roughnessFactor,0.62,pm);');
 };
 
+var matPuddle=new THREE.MeshStandardMaterial({color:0x3a352d,metalness:0.92,roughness:0.06,
+  envMap:window.__skyTex||null,envMapIntensity:1.35});
+PUD_SPOTS.forEach(function(pp){
+  var g2=new THREE.CircleGeometry(1,28);
+  var m2=new THREE.Mesh(g2,matPuddle);
+  m2.rotation.x=-Math.PI/2; m2.scale.set(pp[2],pp[3],1);
+  m2.rotation.z=pp[4]||0; m2.position.set(pp[0],0.012,pp[1]);
+  m2.receiveShadow=false; scene.add(m2);
+});
 var matIron=new THREE.MeshStandardMaterial({color:0x18181a,roughness:0.55,metalness:0.75});
 var matBrass=new THREE.MeshStandardMaterial({color:0x4a3618,roughness:0.5,metalness:0.8});
 var matTiles=new THREE.MeshStandardMaterial({map:tileTex(),color:0x6d6c6e,roughness:0.9,metalness:0.0});
 var matLead=new THREE.MeshStandardMaterial({map:tileTex(),color:0x3b3d40,roughness:0.72,metalness:0.25});
-var matCath=mk(acg('castle','castle_brick_01g',4.2,5.2),null,0,0x867d6d,0.95,0,1.30);
+var matCath=mk(acg('castle','castle_brick_01g',9.0,11.0),null,0,0x565046,0.95,0,1.55);
 matTiles.map.repeat.set(3,2);
 var matGlassLit=new THREE.MeshStandardMaterial({map:winTex(true),emissiveMap:winTex(true),emissive:0xffa24a,emissiveIntensity:1.05,roughness:0.35,metalness:0.0,color:0x6a5436});
 var matGlassCold=new THREE.MeshStandardMaterial({map:winTex(false),emissiveMap:winTex(false),emissive:0x4a5158,emissiveIntensity:0.34,roughness:0.12,metalness:0.30,color:0xd8d8d4});
@@ -8661,7 +8699,7 @@ function regen(m,f,rx,ry,tint,ns){
 }
 regen(matStone,'ashlar_large',3.8,2.5,0xc9b795,1.15);
 regen(matStoneWarm,'ashlar_small',3.6,2.3,0xd0bd98,1.05);
-regen(matCath,'ashlar_large',4.4,4.4,0xbfa87e,1.1);
+regen(matCath,'ashlar_large',4.4,4.4,0x423626,1.35);   // regen sets the hex as LINEAR
 regen(matPlaster,'plaster_grey',3.0,2.5,0xd2d0cb,0.7);
 regen(matPlaster2,'plaster_grey',2.8,2.3,0xceccc7,0.7);
 regen(matPlaster3,'plaster_grey',2.7,2.2,0xd5d3ce,0.7);
@@ -8974,6 +9012,17 @@ function lantern(x,y,z,ry){
   g.traverse(function(o){if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
   scene.add(g); return g;
 }
+function stripeTex(c1,c2,n){
+  var c=cv(128,64), x=c.getContext('2d');
+  x.fillStyle=c1; x.fillRect(0,0,128,64);
+  var bw=128/n;
+  for(var i=0;i<n;i++){ if(i%2===0) continue; x.fillStyle=c2; x.fillRect(i*bw,0,bw,64); }
+  var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(2,1);
+  t.encoding=THREE.sRGBEncoding; return t;
+}
+var matStripeRed=new THREE.MeshStandardMaterial({map:stripeTex('#e8dcc4','#8f2f24',8),roughness:0.95,side:THREE.DoubleSide});
+var matStripeBlue=new THREE.MeshStandardMaterial({map:stripeTex('#e6ddc8','#2c4560',8),roughness:0.95,side:THREE.DoubleSide});
+var matStripeOchre=new THREE.MeshStandardMaterial({map:stripeTex('#ecdfc6','#9a6a26',8),roughness:0.95,side:THREE.DoubleSide});
 function awning(x,y,z,ry,w){
   var g=new THREE.Group(); w=w||2.6;
   var sd=1.50, segW=Math.max(6,Math.round(w*2)), segD=4;
@@ -8988,8 +9037,8 @@ function awning(x,y,z,ry,w){
     pos.setZ(i, -(sag+droop+wave));
   }
   geo.computeVertexNormals();
-  var cols=[matCanvasRed,matCanvasOchre,matCanvasCream];
-  var mat=cols[Math.abs(Math.round(z*3))%3];
+  var cols=[matStripeRed,matStripeOchre,matStripeBlue,matCanvasCream];
+  var mat=cols[Math.abs(Math.round(z*3))%4];
   var a=new THREE.Mesh(geo,mat);
   a.rotation.x=-Math.PI/2+0.58; a.position.set(0,-0.26,0.62); g.add(a);
   // scalloped valance hanging off the front edge
@@ -9442,6 +9491,121 @@ function facadeDetail(side,z,w,hgt){
   scene.add(g); return g;
 }
 
+
+// ---------- street dressing: signs, lanterns, shutters, doors, corbels ----------
+function streetDressing(side,z,w,hgt){
+  var g=new THREE.Group();
+  var fx=side*(streetW/2), nx=-side;          // wall plane and the direction into the street
+  var seed=Math.abs(Math.round(z*7+side*13));
+  var wood=new THREE.MeshStandardMaterial({map:matWoodDark.map,color:0x6d4b2c,roughness:0.9});
+  var woodD=new THREE.MeshStandardMaterial({map:matWoodDark.map,color:0x33251a,roughness:0.94});
+  var paint=new THREE.MeshStandardMaterial({color:0x5d2a22,roughness:0.88});
+  var board=new THREE.MeshStandardMaterial({color:0x2a1f16,roughness:0.9});
+  function add(m){ g.add(m); return m; }
+  // 1. hanging trade sign on an iron bracket
+  (function(){
+    var zz=z+((seed%3)-1)*w*0.22;
+    var arm=add(new THREE.Mesh(new THREE.BoxGeometry(0.9,0.09,0.09),matIron));
+    arm.position.set(fx+nx*0.45,3.95,zz); arm.castShadow=true;
+    var stay=add(new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.72),matIron));
+    stay.position.set(fx+nx*0.28,3.62,zz); stay.rotation.x=0.62;
+    var brd=add(new THREE.Mesh(new THREE.BoxGeometry(0.07,0.78,1.02),board));
+    brd.position.set(fx+nx*0.86,3.42,zz); brd.castShadow=true;
+    var rim=add(new THREE.Mesh(new THREE.BoxGeometry(0.09,0.9,1.14),matBrass));
+    rim.position.set(fx+nx*0.84,3.42,zz);
+    var face=add(new THREE.Mesh(new THREE.BoxGeometry(0.03,0.62,0.86),paint));
+    face.position.set(fx+nx*0.90,3.42,zz);
+    for(var li=0;li<2;li++){
+      var lnk=add(new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.26,5),matIron));
+      lnk.position.set(fx+nx*0.86,3.79,zz+(li?0.36:-0.36));
+    }
+  })();
+  // 2. lantern by the door
+  (function(){
+    var zz=z+((seed%2)?w*0.34:-w*0.34);
+    var brk=add(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.07,0.07),matIron));
+    brk.position.set(fx+nx*0.21,3.15,zz);
+    var cage=add(new THREE.Mesh(new THREE.BoxGeometry(0.27,0.40,0.27),matIron));
+    cage.position.set(fx+nx*0.40,2.86,zz);
+    var gl=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.30,0.20),
+      new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb45a,emissiveIntensity:2.4,roughness:0.45}));
+    gl.position.set(fx+nx*0.40,2.86,zz); g.add(gl);
+    var cap=add(new THREE.Mesh(new THREE.ConeGeometry(0.20,0.16,4),matIron));
+    cap.rotation.y=Math.PI/4; cap.position.set(fx+nx*0.40,3.12,zz);
+  })();
+  // 3. shutters either side of a first-floor window
+  (function(){
+    var zz=z+((seed%4)-1.5)*w*0.18, wy=2.35;
+    for(var sd=-1;sd<=1;sd+=2){
+      var p=add(new THREE.Mesh(new THREE.BoxGeometry(0.07,1.45,0.58),wood));
+      p.position.set(fx+nx*0.07,wy,zz+sd*0.78);
+      p.rotation.y=sd*0.16; p.castShadow=true;
+      for(var sl=0;sl<5;sl++){
+        var b=add(new THREE.Mesh(new THREE.BoxGeometry(0.02,0.06,0.54),woodD));
+        b.position.set(fx+nx*0.11,wy-0.56+sl*0.28,zz+sd*0.78);
+        b.rotation.y=sd*0.16;
+      }
+    }
+    var fr=new THREE.MeshStandardMaterial({color:0xb9a98c,roughness:0.95});
+    var top=add(new THREE.Mesh(new THREE.BoxGeometry(0.16,0.20,2.15),fr));
+    top.position.set(fx+nx*0.06,wy+0.86,zz);
+    var bot=add(new THREE.Mesh(new THREE.BoxGeometry(0.22,0.16,2.15),fr));
+    bot.position.set(fx+nx*0.07,wy-0.84,zz);
+    var back=add(new THREE.Mesh(new THREE.BoxGeometry(0.12,1.7,1.7),
+      new THREE.MeshStandardMaterial({color:0x15120e,roughness:1.0})));
+    back.position.set(fx+nx*0.02,wy,zz);
+  })();
+  // 4. plank door with iron bands
+  if(seed%2===0){
+    var dz=z+((seed%3)-1)*w*0.28;
+    var d=new THREE.Mesh(new THREE.BoxGeometry(0.12,2.35,1.18),wood);
+    d.position.set(fx+nx*0.08,1.18,dz); d.castShadow=true; g.add(d);
+    for(var pi=0;pi<4;pi++){
+      var pl=new THREE.Mesh(new THREE.BoxGeometry(0.14,2.3,0.05),woodD);
+      pl.position.set(fx+nx*0.09,1.18,dz-0.44+pi*0.29); g.add(pl);
+    }
+    for(var bi=0;bi<3;bi++){
+      var bd=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.11,1.24),matIron);
+      bd.position.set(fx+nx*0.09,0.42+bi*0.72,dz); g.add(bd);
+    }
+    var dh=new THREE.Mesh(new THREE.SphereGeometry(0.055,8,6),matBrass);
+    dh.position.set(fx+nx*0.17,1.12,dz+0.42); g.add(dh);
+  }
+  // 4b. ivy climbing the wall
+  if(seed%3===0){
+    var iz=z+((seed%4)-1.5)*w*0.16;
+    for(var iv=0;iv<3;iv++){
+      var ip=new THREE.Mesh(new THREE.PlaneGeometry(1.7-iv*0.22,3.1-iv*0.35),matIvy);
+      ip.position.set(fx+nx*(0.06+iv*0.02),1.2+iv*1.25,iz+Math.sin(iv*1.7)*0.25);
+      ip.rotation.y=side>0?Math.PI/2:-Math.PI/2; ip.rotation.z=(iv-1)*0.14;
+      ip.castShadow=false; g.add(ip);
+    }
+  }
+  // 4c. window flower box
+  if(seed%2===1){
+    var fz=z+((seed%5)-2)*w*0.14;
+    var box2=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.22,0.92),woodD);
+    box2.position.set(fx+nx*0.20,1.98,fz); box2.castShadow=true; g.add(box2);
+    var fl=new THREE.Mesh(new THREE.SphereGeometry(0.26,7,5),
+      new THREE.MeshStandardMaterial({color:0x4c6b32,roughness:0.9}));
+    fl.scale.set(0.7,0.5,1.7); fl.position.set(fx+nx*0.20,2.14,fz); g.add(fl);
+    for(var fp=0;fp<5;fp++){
+      var pk=new THREE.Mesh(new THREE.SphereGeometry(0.055,6,5),
+        new THREE.MeshStandardMaterial({color:0xb04a3a,roughness:0.8}));
+      pk.position.set(fx+nx*0.20,2.24,fz-0.36+fp*0.18); g.add(pk);
+    }
+  }
+  // 5. corbels under the eaves
+  for(var ci=0;ci<5;ci++){
+    var cz2=z-w*0.42+ci*(w*0.21);
+    var cb=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.34,0.30),matStoneWarm);
+    cb.position.set(fx+nx*0.28,hgt-0.95,cz2); cb.castShadow=true; g.add(cb);
+    var cb2=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.55,0.24),matStoneWarm);
+    cb2.position.set(fx+nx*0.16,hgt-1.35,cz2); g.add(cb2);
+  }
+  scene.add(g); return g;
+}
+
 // ---------- street rows ----------
 var zs=[6,0,-6,-12,-18,-24,-30,-36];
 for(var i=0;i<zs.length;i++){
@@ -9450,7 +9614,9 @@ for(var i=0;i<zs.length;i++){
   var sbk2=0;
   house(-1,z,w,6.5,hgt,{setback:sbk2,timber:(i%3===1), door:(i!==2), shop:(i!==2?(i%2===0):false), interior:(i===2), balcony:true, lantern:(i%3!==2), awning:false, flowers:(i%2===1), ivy:(i%3===0)});
   facadeDetail(-1,z,w,hgt);
+  streetDressing(-1,z,w,hgt);
   facadeDetail( 1,z-3,w*0.95,hgt-1.6);
+  streetDressing( 1,z-3,w*0.95,hgt-1.6);
   house( 1,z-3,w*0.95,6.5,hgt-1.6,{setback:sbk2,timber:(i%3===2), door:true, shop:(i%2===1), balcony:(i%2===1), lantern:(i%3===0), awning:false, flowers:(i%2===0), ivy:(i%3===2)});
 }
 
@@ -9477,6 +9643,9 @@ var CAT=new THREE.Group(); scene.add(CAT);   // the whole cathedral, so its heig
   for(var scI=0;scI<2;scI++){
     var scb=new THREE.Mesh(new THREE.BoxGeometry(24.35,0.38,3.4),matCath);
     scb.position.set(-1,12+scI*9,cz+16); CAT.add(scb);
+    var scl=new THREE.Mesh(new THREE.BoxGeometry(24.0,0.55,0.12),
+      new THREE.MeshStandardMaterial({color:0x4a4136,roughness:1.0}));
+    scl.position.set(-1,12+scI*9-0.46,cz+17.72); CAT.add(scl);
   }
   for(var fb=-1;fb<=1;fb+=2){
     var fbt=new THREE.Mesh(new THREE.BoxGeometry(1.7,31,1.8),matCath);
@@ -9528,6 +9697,9 @@ var CAT=new THREE.Group(); scene.add(CAT);   // the whole cathedral, so its heig
     for(var k=0;k<2;k++){
       var lw=new THREE.Mesh(new THREE.PlaneGeometry(1.5,5.0),matGlassCold);
       lw.position.set(-1+s*11,26+k*0.1,cz+19.6); CAT.add(lw);
+      var lrev=new THREE.Mesh(new THREE.BoxGeometry(1.9,5.4,0.5),
+        new THREE.MeshStandardMaterial({color:0x1e1a14,roughness:1.0}));
+      lrev.position.set(-1+s*11,26+k*0.1,cz+19.35); CAT.add(lrev);
       var rv=[[1.95,0.5,0.55,0,2.75],[1.95,0.5,0.55,0,-2.75],[0.45,6.0,0.55,0.9,0],[0.45,6.0,0.55,-0.9,0]];
       for(var q=0;q<rv.length;q++){
         var rb=new THREE.Mesh(new THREE.BoxGeometry(rv[q][0],rv[q][1],rv[q][2]),matCath);
@@ -9566,6 +9738,9 @@ var CAT=new THREE.Group(); scene.add(CAT);   // the whole cathedral, so its heig
     if(Math.abs(bx+1)<4.2) continue;
     var bar=new THREE.Mesh(new THREE.TorusGeometry(1.25,0.17,6,18,Math.PI),matStoneWarm);
     bar.position.set(bx,9.2,cz+17.75); CAT.add(bar);
+    var bhole=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.5,0.35),
+      new THREE.MeshStandardMaterial({color:0x2a241c,roughness:1.0}));
+    bhole.position.set(bx,8.3,cz+17.35); CAT.add(bhole);
     for(var bs=-1;bs<=1;bs+=2){
       var bcol=new THREE.Mesh(new THREE.BoxGeometry(0.34,2.4,0.34),matStoneWarm);
       bcol.position.set(bx+bs*1.25,8.0,cz+17.75); CAT.add(bcol);
@@ -9612,13 +9787,11 @@ var CAT=new THREE.Group(); scene.add(CAT);   // the whole cathedral, so its heig
   (function(){
     var hc=cv(4,128),hx=hc.getContext('2d');
     var hg=hx.createLinearGradient(0,128,0,0);
-    hg.addColorStop(0,'rgba(222,206,180,0.10)'); hg.addColorStop(0.55,'rgba(224,210,186,0.05)');
-    hg.addColorStop(1,'rgba(228,216,196,0.02)');
+    hg.addColorStop(0,'rgba(222,206,180,0.055)'); hg.addColorStop(0.55,'rgba(224,210,186,0.022)');
+    hg.addColorStop(1,'rgba(228,216,196,0.0)');
     hx.fillStyle=hg; hx.fillRect(0,0,4,128);
     var ht=new THREE.CanvasTexture(hc); ht.encoding=THREE.sRGBEncoding;
-    var hp=new THREE.Mesh(new THREE.PlaneGeometry(120,60),
-      new THREE.MeshBasicMaterial({map:ht,transparent:true,depthWrite:false,fog:false}));
-    hp.position.set(-1,26,cz+24); CAT.add(hp);
+    var hp=null;
   })();
   // atmospheric layers down the street
   (function(){
@@ -9631,21 +9804,17 @@ var CAT=new THREE.Group(); scene.add(CAT);   // the whole cathedral, so its heig
       hg.addColorStop(1,'rgba(210,200,180,0)');
       hx.fillStyle=hg; hx.fillRect(0,0,4,64);
       var ht=new THREE.CanvasTexture(hc); ht.encoding=THREE.sRGBEncoding;
-      var hp=new THREE.Mesh(new THREE.PlaneGeometry(70,42),
-        new THREE.MeshBasicMaterial({map:ht,transparent:true,depthWrite:false,fog:false}));
-      hp.position.set(0,14,sp[0]); CAT.add(hp);
+      var hp=null;
     });
   })();
   (function(){
     var gc=cv(128,128),gx=gc.getContext('2d');
     var gg=gx.createRadialGradient(64,64,2,64,64,62);
-    gg.addColorStop(0,'rgba(255,236,200,0.55)'); gg.addColorStop(0.45,'rgba(250,226,186,0.26)');
+    gg.addColorStop(0,'rgba(255,236,200,0.20)'); gg.addColorStop(0.45,'rgba(250,226,186,0.09)');
     gg.addColorStop(1,'rgba(244,220,182,0)');
     gx.fillStyle=gg; gx.fillRect(0,0,128,128);
     var gt=new THREE.CanvasTexture(gc); gt.encoding=THREE.sRGBEncoding;
-    var gp=new THREE.Mesh(new THREE.PlaneGeometry(95,80),
-      new THREE.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,fog:false}));
-    gp.position.set(-1,32,cz-2); CAT.add(gp);
+    var gp=null;
   })();
   // a distant spire left, breaks the skyline
   var far=new THREE.Mesh(new THREE.ConeGeometry(3,16,6),matLead); far.position.set(-18,30,cz-6); CAT.add(far);
@@ -9722,6 +9891,8 @@ barrel(5.4,-6.2,1.05); barrel(5.9,-7.1,0.9); crate(-5.6,-5.4,1.15,0.3); crate(-5
 crate(5.6,-12.0,1.0,0.15); barrel(-5.8,-14.5,1.0);
 crate(-3.1,-10.6,1,0.2); crate(-3.0,-11.3,0.85,-0.15); crate(3.05,-4.4,1.1,0.35);
 cart(2.1,-13.5,0.16);
+cart(-2.4,-24.5,0.08);
+cart(2.6,-33.0,3.28);
 // ---- near field: 3 to 6 m, off the centre line and clear of the sword ----
 (function(){
   var wg=new THREE.Group();
@@ -9748,16 +9919,16 @@ laundry(-3.2,5.1,-26.0,3.0,Math.PI/2);
 // ivy kept off the near walls; it only reads as growth at distance
 
 // ---------- light ----------
-scene.add(new THREE.HemisphereLight(0xc9b596,0x574736,0.78));
+scene.add(new THREE.HemisphereLight(0xc7b79c,0x4e4030,0.20));
 var amb=new THREE.AmbientLight(0xa89a82,0.13); scene.add(amb);
-var sun=new THREE.DirectionalLight(0xffd9a0,1.45);
-sun.position.set(-38,9.0,16); sun.castShadow=true;   // ~12 deg elevation, from the left
+var sun=new THREE.DirectionalLight(0xffc27a,2.95);   // ~2800 K, low and warm
+sun.position.set(-46,40,56);   // ~29 deg above the horizon sun.castShadow=true;    // ~19 deg above the horizon, from behind-left
 sun.shadow.mapSize.set(4096,4096);
-sun.shadow.camera.left=-34; sun.shadow.camera.right=34; sun.shadow.camera.top=40; sun.shadow.camera.bottom=-40;
-sun.shadow.camera.near=1; sun.shadow.camera.far=160;
-sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.05; sun.shadow.radius=2.6;
-scene.add(sun); scene.add(sun.target); sun.target.position.set(-2,0,-30);
-var frontFill=new THREE.DirectionalLight(0xffcf9e,0.34);   // fills the shadow side, no shadows
+sun.shadow.camera.left=-58; sun.shadow.camera.right=58; sun.shadow.camera.top=58; sun.shadow.camera.bottom=-58;
+sun.shadow.camera.near=1; sun.shadow.camera.far=220;
+sun.shadow.bias=-0.0005; sun.shadow.normalBias=0.06; sun.shadow.radius=3.2;
+scene.add(sun); scene.add(sun.target); sun.target.position.set(-1,0,-30);
+var frontFill=new THREE.DirectionalLight(0xffc79a,0.28);   // fills the shadow side, no shadows
 frontFill.position.set(1.5,2.6,18); frontFill.target.position.set(0,1.0,-14);
 scene.add(frontFill); scene.add(frontFill.target);
 // lane bounce lights: pulled. At 0.55 / range 14 they blew the whole frame to white.
